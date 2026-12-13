@@ -38,7 +38,8 @@
       <button class="tab-btn" data-tab="sponsors">Sponsors</button>
       <button class="tab-btn" data-tab="start">Start</button>
       <button class="tab-btn" data-tab="tcaster">Timeout caster</button>
-      <button class="tab-btn" data-tab="cams">Caméras</button>
+      <button class="tab-btn" data-tab="cams">Stations</button>
+      <button class="tab-btn" data-tab="deroule">Déroulé</button>
       <button class="tab-btn" data-tab="visuals">Visuels</button>
       <button class="tab-btn" data-tab="theme">Theme</button>
       <button class="tab-btn" data-tab="stack03">Stack 03</button>
@@ -375,7 +376,7 @@
           <h2 class="section-title">Timeout caster</h2>
           <div style="display:flex;gap:8px"><button class="sb-action" id="tc-reset">Réglages d'origine</button><button class="sb-action" id="tc-visible">Masquer</button></div>
         </div>
-        <p class="section-hint">Écran de pause des casters (design Stack 03). Dans OBS, place la caméra des casters dessous à x 64, y 176 (1280×720). Le chat PSO est intégré à droite (sinon, place ta source chat dans la fenêtre de droite : avec un seul match, x 1396, y 334, 460×562). Tout s'applique en direct.</p>
+        <p class="section-hint">Écran de pause des casters (design Stack 03). Dans OBS, place la caméra des casters dessous à x 64, y 176 (1280×720). Le chat PSO est intégré à droite (sinon, place ta source chat dans la fenêtre de droite : avec trois matchs, x 1396, y 466, 460×430). Tout s'applique en direct.</p>
         <div class="st-prev sb-card"><div class="st-frame tc-frame"><iframe id="tc-preview" title="Aperçu Timeout caster" scrolling="no"></iframe></div></div>
         <div class="st-grid">
           <div>
@@ -424,9 +425,17 @@
               <h3 class="st-h">Matchs en cours</h3>
               <label class="fld">Source
                 <select data-tc="matchSource">
+                  <option value="deroule">Déroulé : les 3 matchs de la ronde (6 équipes)</option>
                   <option value="pso">Match du scoreboard</option>
-                  <option value="manual">Saisie ci-dessous (2 matchs)</option>
+                  <option value="manual">Saisie ci-dessous (3 matchs)</option>
                   <option value="off">Masquer le cadre</option>
+                </select>
+              </label>
+              <label class="fld">Ronde affichée <span class="st-tip">— pour la source Déroulé</span>
+                <select data-tc="matchPhase">
+                  <option value="auto">Automatique (première ronde sans tous ses scores)</option>
+                  <option value="r0">Ronde 1</option><option value="r1">Ronde 2</option><option value="r2">Ronde 3</option><option value="r3">Ronde 4</option><option value="r4">Ronde 5</option>
+                  <option value="f0">Phase finale · Tour 1</option><option value="f1">Phase finale · Repêchages</option><option value="f2">Phase finale · Finales</option>
                 </select>
               </label>
               <label class="fld">Titre du cadre<input data-tc="matchTitle" maxlength="40" /></label>
@@ -447,6 +456,15 @@
                 <span>–</span>
                 <input type="number" data-tc="matches.1.sb" data-t="n" min="0" max="99" />
                 <input data-tc="matches.1.b" maxlength="24" placeholder="Équipe B" />
+              </div>
+              <div class="tc-m">
+                <input data-tc="matches.2.label" maxlength="40" placeholder="Étiquette" class="tc-lab" />
+                <input type="color" data-tc="matches.2.color" />
+                <input data-tc="matches.2.a" maxlength="24" placeholder="Équipe A" />
+                <input type="number" data-tc="matches.2.sa" data-t="n" min="0" max="99" />
+                <span>–</span>
+                <input type="number" data-tc="matches.2.sb" data-t="n" min="0" max="99" />
+                <input data-tc="matches.2.b" maxlength="24" placeholder="Équipe B" />
               </div>
             </div>
           </div>
@@ -519,13 +537,21 @@
       </div>
       <div class="tab-content" id="tab-cams">
         <div class="ca-head">
-          <h2 class="section-title">Caméras des stations</h2>
+          <h2 class="section-title">Stations : overlay en jeu et caméras</h2>
           <div style="display:flex;gap:8px"><button class="sb-action" id="cm-reset">Réglages d'origine</button></div>
         </div>
-        <p class="section-hint">Habillage des caméras (design Stack 03). Dans OBS : une source navigateur 1920×1080 par station, au-dessus de la caméra. Par défaut, les équipes et le score suivent le match en cours.</p>
+        <p class="section-hint">Overlay en jeu et habillage caméra de chaque station (design Stack 03). Dans OBS : une source navigateur 1920×1080 par lien, au-dessus du jeu ou de la caméra. Les logos se règlent dans l'onglet Sponsors. Par défaut, les équipes et le score suivent le match en cours.</p>
         <div class="st-grid">
           <div class="sb-card">
-            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 01</h3><button class="sb-action" data-cam-vis="1">Masquer</button></div>
+            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 01</h3><button class="sb-action" data-cam-vis="1">Masquer la caméra</button></div>
+            <label class="fld">Overlay en jeu</label>
+            <div class="st-frame cam-frame cam-game"><iframe data-cam-prev="1" data-kind="station" title="Aperçu overlay station 1" scrolling="no"></iframe></div>
+            <div class="st-row">
+              <label class="st-chk"><input type="checkbox" data-cm="1.game.visible" data-t="b" /> Afficher</label>
+              <label class="st-chk">Étiquette <input data-cm="1.game.title" maxlength="30" class="tc-num" style="width:150px" /></label>
+              <label class="st-chk">Sponsors <select data-cm="1.game.sponsors" class="tc-num"><option value="br">Bas droite</option><option value="bl">Bas gauche</option><option value="tr">Haut droite</option><option value="tl">Haut gauche</option><option value="none">Masqués</option></select></label>
+            </div>
+            <label class="fld">Caméra</label>
             <div class="st-frame cam-frame"><iframe data-cam-prev="1" title="Aperçu station 1" scrolling="no"></iframe></div>
             <label class="fld">Titre<input data-cm="1.title" maxlength="30" /></label>
             <label class="fld">Sous-titre <span class="st-tip">— vide = masqué</span><input data-cm="1.label" maxlength="40" /></label>
@@ -553,11 +579,20 @@
               <div class="st-row">
                 <label class="st-chk">Format <select data-cm="1.manual.bo" class="tc-num"><option>BO1</option><option>BO3</option><option>BO5</option></select></label>
                 <label class="st-chk">Map n° <input type="number" class="tc-num" data-cm="1.manual.map" data-t="n" min="1" max="5" /></label>
+                <label class="st-chk" title="Rounds de la map en cours, affichés au centre de l'overlay en jeu">Rounds <input type="number" class="tc-num" data-cm="1.manual.ra" data-t="n" min="0" max="99" /> – <input type="number" class="tc-num" data-cm="1.manual.rb" data-t="n" min="0" max="99" /></label>
               </div>
             </div>
           </div>
           <div class="sb-card">
-            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 02</h3><button class="sb-action" data-cam-vis="2">Masquer</button></div>
+            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 02</h3><button class="sb-action" data-cam-vis="2">Masquer la caméra</button></div>
+            <label class="fld">Overlay en jeu</label>
+            <div class="st-frame cam-frame cam-game"><iframe data-cam-prev="2" data-kind="station" title="Aperçu overlay station 2" scrolling="no"></iframe></div>
+            <div class="st-row">
+              <label class="st-chk"><input type="checkbox" data-cm="2.game.visible" data-t="b" /> Afficher</label>
+              <label class="st-chk">Étiquette <input data-cm="2.game.title" maxlength="30" class="tc-num" style="width:150px" /></label>
+              <label class="st-chk">Sponsors <select data-cm="2.game.sponsors" class="tc-num"><option value="br">Bas droite</option><option value="bl">Bas gauche</option><option value="tr">Haut droite</option><option value="tl">Haut gauche</option><option value="none">Masqués</option></select></label>
+            </div>
+            <label class="fld">Caméra</label>
             <div class="st-frame cam-frame"><iframe data-cam-prev="2" title="Aperçu station 2" scrolling="no"></iframe></div>
             <label class="fld">Titre<input data-cm="2.title" maxlength="30" /></label>
             <label class="fld">Sous-titre <span class="st-tip">— vide = masqué</span><input data-cm="2.label" maxlength="40" /></label>
@@ -585,6 +620,7 @@
               <div class="st-row">
                 <label class="st-chk">Format <select data-cm="2.manual.bo" class="tc-num"><option>BO1</option><option>BO3</option><option>BO5</option></select></label>
                 <label class="st-chk">Map n° <input type="number" class="tc-num" data-cm="2.manual.map" data-t="n" min="1" max="5" /></label>
+                <label class="st-chk" title="Rounds de la map en cours, affichés au centre de l'overlay en jeu">Rounds <input type="number" class="tc-num" data-cm="2.manual.ra" data-t="n" min="0" max="99" /> – <input type="number" class="tc-num" data-cm="2.manual.rb" data-t="n" min="0" max="99" /></label>
               </div>
             </div>
           </div>
@@ -592,6 +628,37 @@
         <div class="sb-links-card">
           <h2 class="section-title">Liens overlay</h2>
           <div class="sb-links" id="cm-links"></div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-deroule">
+        <div class="ca-head">
+          <h2 class="section-title">Déroulé de la journée</h2>
+          <div style="display:flex;gap:8px"><button class="sb-action" id="dr-clear">Effacer les scores</button><button class="sb-action" id="dr-reset">Textes d'origine</button></div>
+        </div>
+        <p class="section-hint">Équipes, planning, poule, classement, phase finale et lots en 1920×1080. Entre les scores : le classement et la phase finale se remplissent tout seuls.</p>
+        <div class="st-prev sb-card">
+          <div class="st-row" id="dr-pages"></div>
+          <div class="st-frame"><iframe id="dr-preview" title="Aperçu Déroulé" scrolling="no"></iframe></div>
+        </div>
+        <div class="st-grid">
+          <div class="sb-card"><h3 class="st-h">Scores de la poule</h3><div id="dr-rounds"></div></div>
+          <div>
+            <div class="sb-card"><h3 class="st-h">Classement</h3><div id="dr-standings"></div>
+              <div id="dr-tie" style="display:none"><p class="section-hint">Égalité parfaite : fais le tirage au sort, puis donne le plus grand chiffre à l'équipe la mieux placée.</p><div id="dr-draw"></div></div>
+            </div>
+            <div class="sb-card"><h3 class="st-h">Phase finale</h3><div id="dr-finals"></div></div>
+          </div>
+        </div>
+        <div class="sb-card"><h3 class="st-h">Équipes et joueurs</h3><div id="dr-teams"></div></div>
+        <div class="sb-card"><h3 class="st-h">Planning <span class="st-tip">(titre vide = ligne masquée)</span></h3><div id="dr-planning"></div></div>
+        <div class="st-grid">
+          <div class="sb-card"><h3 class="st-h">Règles <span class="st-tip">(*mot* = mis en avant)</span></h3><div id="dr-rules"></div></div>
+          <div class="sb-card"><h3 class="st-h">Lots</h3><div id="dr-lots"></div></div>
+        </div>
+        <div class="sb-links-card">
+          <h2 class="section-title">Liens overlay</h2>
+          <div class="sb-links" id="dr-links"></div>
+          <div id="dr-prints"></div>
         </div>
       </div>
       <div class="tab-content" id="tab-visuals">
@@ -644,5 +711,6 @@
   <script src="/particles.js"></script>
   <script src="/theme.js"></script>
   <script src="control.js"></script>
+  <script src="deroule-control.js"></script>
 </body>
 </html>

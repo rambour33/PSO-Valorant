@@ -462,6 +462,16 @@ function sbCurrentBase() {
   return (sbBases[i] && sbBases[i].url) || location.origin;
 }
 
+const drRows = (base) => [
+  ['Déroulé (suit la régie)', base + '/deroule-overlay'],
+  ['Les équipes', base + '/equipes-overlay'],
+  ['Planning', base + '/deroule-overlay?page=planning'],
+  ['Phase de poule', base + '/deroule-overlay?page=poule'],
+  ['Classement', base + '/deroule-overlay?page=classement'],
+  ['Phase finale', base + '/deroule-overlay?page=finale'],
+  ['Palmarès et lots', base + '/deroule-overlay?page=lots'],
+];
+
 function sbRenderLinks() {
   if (!sbLinks) return;
   const base = sbCurrentBase();
@@ -476,6 +486,9 @@ function sbRenderLinks() {
     ['Sponsors', base + '/sponsors-overlay'],
     ['Start', base + '/start-overlay'],
     ['Timeout caster', base + '/timeout-caster-overlay'],
+    ...drRows(base),
+    ['Overlay station 01', base + '/station-overlay?station=1'],
+    ['Overlay station 02', base + '/station-overlay?station=2'],
     ['Caméra station 01', base + '/cam-overlay?station=1'],
     ['Caméra station 02', base + '/cam-overlay?station=2'],
     ['Casters', base + '/casters-overlay'],
@@ -502,9 +515,11 @@ function sbRenderLinks() {
   const stLinks = document.getElementById('st-links');
   if (stLinks) stLinks.innerHTML = rowHtml(['Start', base + '/start-overlay']);
   const cmLinks = document.getElementById('cm-links');
-  if (cmLinks) cmLinks.innerHTML = rowHtml(['Station 01', base + '/cam-overlay?station=1']) + rowHtml(['Station 02', base + '/cam-overlay?station=2']);
+  if (cmLinks) cmLinks.innerHTML = [['Overlay station 01', '/station-overlay?station=1'], ['Overlay station 02', '/station-overlay?station=2'], ['Caméra station 01', '/cam-overlay?station=1'], ['Caméra station 02', '/cam-overlay?station=2']].map(([l, u]) => rowHtml([l, base + u])).join('');
   const tcLinks = document.getElementById('tc-links');
   if (tcLinks) tcLinks.innerHTML = rowHtml(['Timeout caster', base + '/timeout-caster-overlay']);
+  const drLinks = document.getElementById('dr-links');
+  if (drLinks) drLinks.innerHTML = drRows(base).map(rowHtml).join('');
   const chatLinks = document.getElementById('chat-links');
   if (chatLinks) chatLinks.innerHTML = rowHtml(['Chat', base + '/chat-overlay']);
 }
@@ -890,7 +905,7 @@ if (stTab) {
 
 // ── Onglet Timeout caster ─────────────────────────────────────────────────────
 const tcTab = document.getElementById('tab-tcaster');
-let tcState = null, tcSkew = 0, tcDeb = null, tcPending = {}, tcTeams = [];
+let tcState = null, tcSkew = 0, tcDeb = null, tcPending = {}, tcTeams = [], tcDay = [];
 function tcMerge(a, b) {   // fusion profonde des modifications en attente
   const out = Object.assign({}, a);
   Object.keys(b).forEach((k) => { out[k] = b[k] && typeof b[k] === 'object' && a[k] && typeof a[k] === 'object' ? tcMerge(a[k], b[k]) : b[k]; });
@@ -916,7 +931,7 @@ function renderTc(s) {
 }
 function tcRenderWho() {
   const box = document.getElementById('tc-who'); if (!box) return;
-  const opts = tcTeams.concat(['Pause', 'Pause technique']).filter((x, i, a) => x && a.indexOf(x) === i);
+  const opts = tcDay.concat(tcDay.length ? [] : tcTeams, ['Pause', 'Pause technique']).filter((x, i, a) => x && a.indexOf(x) === i);
   box.innerHTML = opts.map((n) => '<button class="sb-action" data-who="' + esc(n) + '">' + esc(n) + '</button>').join('');
 }
 function tcTick() {
@@ -970,6 +985,9 @@ if (tcTab) {
   const tcScore = (sb) => { if (sb && sb.team1) { tcTeams = [sb.team1.name, sb.team2.name]; tcRenderWho(); } };
   fetch('/api/scoreboard').then((r) => r.json()).then(tcScore).catch(() => {});
   socket.on('scoreboardUpdate', tcScore);
+  const tcDr = (d) => { if (d && d.teams) { tcDay = d.teams.map((t) => t.name); tcRenderWho(); } };   // les 6 équipes du Déroulé
+  fetch('/api/deroule').then((r) => r.json()).then(tcDr).catch(() => {});
+  socket.on('derouleUpdate', tcDr);
   tcRenderWho();
   fetch('/api/timeout-caster').then((r) => r.json()).then(renderTc).catch(() => {});
   socket.on('timeoutCasterUpdate', renderTc);
@@ -988,7 +1006,7 @@ function renderCams(s) {
   });
   [1, 2].forEach((n) => {
     cmTab.querySelector('[data-cam-man="' + n + '"]').classList.toggle('off', s[n].source !== 'manual');
-    cmTab.querySelector('[data-cam-vis="' + n + '"]').textContent = s[n].visible === false ? 'Afficher' : 'Masquer';
+    cmTab.querySelector('[data-cam-vis="' + n + '"]').textContent = s[n].visible === false ? 'Afficher la caméra' : 'Masquer la caméra';
   });
 }
 function cmSave(patch) {
@@ -1016,7 +1034,7 @@ if (cmTab) {
     if (confirm('Remettre les caméras comme dans le pack d\'origine ?')) fetch('/api/cams/reset', { method: 'POST' }).then((r) => r.json()).then(renderCams);
   });
   document.querySelector('.tab-btn[data-tab="cams"]')?.addEventListener('click', () => {
-    cmTab.querySelectorAll('[data-cam-prev]').forEach((f) => { if (!f.src) f.src = '/cam-overlay?station=' + f.dataset.camPrev; });
+    cmTab.querySelectorAll('[data-cam-prev]').forEach((f) => { if (!f.src) f.src = '/' + (f.dataset.kind || 'cam') + '-overlay?station=' + f.dataset.camPrev; });
     setTimeout(cmFit, 30);
   });
   window.addEventListener('resize', cmFit);

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>PSO Valorant — Déroulé</title>
+  <!-- Scènes plein écran 1920×1080 (fond opaque) : équipes, planning, poule, classement, phase finale, lots.
+       ?page=equipes|planning|poule|classement|finale|lots fige une page ; sans paramètre, la source suit
+       la page choisie dans l'onglet « Déroulé » de la régie. /equipes-overlay = ?page=equipes. -->
+  <style>
+    @font-face { font-family: 'Chakra Petch'; font-weight: 500; src: url(/journee/chakra-500.woff2); }
+    @font-face { font-family: 'Chakra Petch'; font-weight: 500; unicode-range: U+0100-024F, U+1E00-1EFF; src: url(/journee/chakra-500-ext.woff2); }
+    @font-face { font-family: 'Chakra Petch'; font-weight: 600; src: url(/journee/chakra-600.woff2); }
+    @font-face { font-family: 'Chakra Petch'; font-weight: 600; unicode-range: U+0100-024F, U+1E00-1EFF; src: url(/journee/chakra-600-ext.woff2); }
+    @font-face { font-family: 'Chakra Petch'; font-weight: 700; src: url(/journee/chakra-700.woff2); }
+    @font-face { font-family: 'Chakra Petch'; font-weight: 700; unicode-range: U+0100-024F, U+1E00-1EFF; src: url(/journee/chakra-700-ext.woff2); }
+    :root { --pink: #e33bae; --cream: #f0e6d3; --muted: #a89aa3; --line: rgba(255,255,255,.1); --panel: #151114; --gold: #f5c518; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1920px; height: 1080px; overflow: hidden; }
+    body { font-family: 'Chakra Petch', sans-serif; font-weight: 600; color: var(--cream);
+      background: radial-gradient(1100px 480px at 50% -80px, #3a0d2a 0%, transparent 75%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 26px), #0c0a0a; }
+    #root { position: absolute; inset: 0; padding: 36px 64px 28px; display: flex; flex-direction: column; transition: opacity .3s; }
+    #root.out { opacity: 0; }
+    header { display: flex; align-items: center; gap: 24px; height: 120px; flex: none; }
+    header .lo { height: 84px; border-radius: 50%; }
+    header .stk { height: 120px; filter: drop-shadow(0 0 30px rgba(227,59,174,.35)); }
+    header h1 { margin-left: auto; font-size: 58px; font-weight: 700; letter-spacing: .12em; line-height: 1; text-transform: uppercase; }
+    .bar { display: flex; height: 6px; margin: 16px 0 26px; border-radius: 3px; overflow: hidden; flex: none; }
+    .bar i { flex: 1; }
+    main { flex: 1; min-height: 0; }
+    footer { flex: none; text-align: center; font-size: 18px; letter-spacing: .3em; color: var(--muted); padding-top: 18px; text-transform: uppercase; }
+    .chip { display: inline-block; width: 150px; padding: 5px 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 26px; letter-spacing: .08em;
+      background: var(--tc); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+    .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    h2 { font-size: 24px; letter-spacing: .14em; color: var(--pink); text-transform: uppercase; }
+    em { font-style: normal; }
+    .lose { opacity: .38; }
+
+    /* Équipes */
+    .eq { height: 100%; display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); gap: 22px; }
+    .card { min-height: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 20%, #16161b), #131317 70%); border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
+      border-left: 10px solid var(--tc); border-radius: 14px; padding: 14px 28px; display: flex; flex-direction: column; }
+    .card .nm { height: 84px; display: flex; align-items: center; flex: none; margin-bottom: 8px; }
+    .card .nm img { height: 84px; margin-left: -6px; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.55)); }
+    .card .nm b { font-size: 56px; color: var(--tc); text-transform: uppercase; white-space: nowrap; }
+    .card ul { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .card li { list-style: none; flex: 1; display: flex; align-items: center; font-size: 32px; font-weight: 700; color: #fff; border-top: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+
+    /* Planning */
+    .pl { height: 100%; display: flex; flex-direction: column; gap: 11px; }
+    .pl .r { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px 1fr 120px; align-items: center; padding: 0 30px; border-left: 10px solid #6b5f67; }
+    .pl .pink { border-left-color: var(--pink); }
+    .pl .gold { border-left-color: var(--gold); background: #241d0c; }
+    .pl .h { font-size: 34px; font-weight: 700; }
+    .pl .t { font-size: 32px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; line-height: 1.15; }
+    .pl .s { font-size: 22px; color: var(--muted); font-weight: 500; }
+    .pl .b { text-align: right; font-size: 32px; font-weight: 700; color: var(--pink); }
+    .pl .gold .b { color: var(--gold); }
+    .pl .n { font-size: 22px; color: var(--muted); text-align: center; padding-top: 4px; }
+
+    /* Poule */
+    .po { height: 100%; display: grid; grid-template: 1fr 1fr / repeat(6, 1fr); gap: 22px; }
+    .po .rd { grid-column: span 2; padding: 18px 26px; display: flex; flex-direction: column; }
+    .po .rd:nth-child(4) { grid-column: 2 / span 2; }
+    .po .hd { display: flex; justify-content: space-between; font-size: 28px; font-weight: 700; letter-spacing: .1em; padding-bottom: 8px; }
+    .po .hd span { color: var(--pink); }
+    .po .m { flex: 1; display: grid; grid-template-columns: 150px 1fr 24px 1fr 150px; align-items: center; border-top: 1px solid var(--line); text-align: center; }
+    .po .m .sc { font-size: 42px; font-weight: 700; }
+    .po .m i { font-style: normal; color: var(--muted); font-size: 28px; }
+
+    /* Classement + règles */
+    .cl { height: 100%; display: grid; grid-template-columns: 1180px 1fr; gap: 26px; }
+    .cl table { width: 100%; height: 100%; border-collapse: separate; border-spacing: 0 9px; }
+    .cl th { font-size: 21px; color: var(--muted); letter-spacing: .06em; height: 30px; }
+    .cl td { background: var(--panel); border: 1px solid var(--line); border-width: 1px 0; text-align: center; font-size: 38px; font-weight: 700; }
+    .cl td:first-child { border-left: 10px solid var(--tc); border-radius: 12px 0 0 12px; width: 110px; }
+    .cl td:last-child { border-right-width: 1px; border-radius: 0 12px 12px 0; }
+    .cl td .chip { width: 190px; font-size: 32px; }
+    .rules { display: flex; flex-direction: column; gap: 18px; padding: 9px 0; min-height: 0; }
+    .rules .box { flex: 1 1 auto; overflow: hidden; padding: 16px 24px; border-left: 8px solid var(--pink); }
+    .rules p { font-size: 22px; line-height: 1.32; font-weight: 500; margin-top: 4px; }
+    .rules em { color: #fff; font-weight: 700; }
+
+    /* Phase finale */
+    .fi { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .fi .col { display: flex; flex-direction: column; }
+    .fi h2 { text-align: center; }
+    .fi .ms { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+    .mb { padding: 12px 22px 8px; }
+    .mb.gold { border: 2px solid var(--gold); background: #241d0c; }
+    .mb .mt { display: flex; justify-content: space-between; font-size: 23px; letter-spacing: .08em; color: var(--muted); font-weight: 700; text-transform: uppercase; padding-bottom: 6px; }
+    .mb.gold .mt { color: var(--gold); }
+    .mb .l { display: flex; align-items: center; height: 72px; border-top: 1px solid var(--line); }
+    .mb .l .ph { font-size: 27px; color: var(--muted); font-weight: 500; }
+    .mb .l .chip { width: 220px; font-size: 30px; }
+    .mb .l b { margin-left: auto; font-size: 42px; }
+
+    /* Lots */
+    .lo5 { height: 100%; display: grid; grid-template: 1.5fr 1fr / repeat(6, 1fr); gap: 24px; }
+    .lo5 .box { grid-column: span 2; padding: 26px 34px; border-top: 8px solid var(--c); display: flex; flex-direction: column; }
+    .lo5 .box:nth-child(n+4) { grid-column: span 3; }
+    .lo5 h3 { font-size: 72px; line-height: 1; color: var(--c); }
+    .lo5 .box:nth-child(n+4) h3 { font-size: 44px; text-transform: uppercase; }
+    .lo5 p { font-size: 38px; line-height: 1.2; margin-top: 18px; color: #fff; }
+    .lo5 small { font-size: 26px; color: var(--muted); margin-top: 8px; font-weight: 500; }
+    .lo5 .w { margin-top: auto; }
+    .lo5 .w .chip { width: auto; min-width: 220px; font-size: 38px; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <header><img class="lo" src="/journee/logo-ls4b.png" alt="" /><img class="stk" src="/journee/logo-stack.png" alt="" /><h1 id="title"></h1></header>
+    <div class="bar" id="bar"></div>
+    <main id="main"></main>
+    <footer id="foot"></footer>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const $ = (i) => document.getElementById(i);
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rich = (t) => esc(t).replace(/\*([^*\n]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+    const TITLES = { equipes: 'Les équipes', planning: 'Déroulé de la journée', poule: 'Phase de poule', classement: 'Classement', finale: 'Phase finale', lots: 'Palmarès & lots' };
+    const LOGOS = ['peak', 'lurk', 'reed', 'drop', 'rush', 'fake'];   // logos dessinés, utilisés tant que l'équipe garde ce nom
+    const q = new URLSearchParams(location.search).get('page');
+    const FIXED = location.pathname === '/equipes-overlay' ? 'equipes' : TITLES[q] ? q : null;
+    const ink = (h) => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114 > 150 ? '#15151a' : '#fff'; };
+    const sco = (v) => (v == null ? '–' : v);
+    let S = null, shown = null, tm = 0;
+    const chip = (i, cls) => { const t = S.teams[i]; return '<span class="chip ' + (cls || '') + '" style="--tc:' + t.color + ';--ink:' + ink(t.color) + '">' + esc(t.name) + '</span>'; };
+
+    function koMatch(k, name, cls) {
+      const m = S.bracket[k];
+      const side = (i, l, s) => '<div class="l ' + (m.winner !== null && m.winner !== i ? 'lose' : '') + '">' +
+        (i === null ? '<span class="ph">' + esc(l) + '</span>' : chip(i)) + '<b>' + (i === null ? '' : sco(s)) + '</b></div>';
+      return '<div class="box mb ' + (cls || '') + '"><div class="mt"><span>' + name + '</span><span>' + m.bo + '</span></div>' + side(m.a, m.la, m.sa) + side(m.b, m.lb, m.sb) + '</div>';
+    }
+    const VIEWS = {
+      equipes: () => '<div class="eq">' + S.teams.map((t) => {
+        const k = t.name.trim().toLowerCase();
+        return '<div class="card" style="--tc:' + t.color + '"><div class="nm">' + (LOGOS.includes(k) ? '<img src="/journee/' + k + '.png" alt="" />' : '<b>' + esc(t.name) + '</b>') +
+          '</div><ul>' + t.players.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul></div>';
+      }).join('') + '</div>',
+      planning: () => '<div class="pl">' + S.planning.filter((r) => r.title.trim()).map((r) =>
+        '<div class="box r ' + r.kind + '"><div class="h">' + esc(r.time) + '</div><div><div class="t">' + esc(r.title) + '</div><div class="s">' + esc(r.text) + '</div></div><div class="b">' + esc(r.bo) + '</div></div>').join('') +
+        (S.note ? '<div class="n">' + rich(S.note) + '</div>' : '') + '</div>',
+      poule: () => '<div class="po">' + S.rounds.map((r, i) => '<div class="box rd"><div class="hd"><b>RONDE ' + (i + 1) + '</b><span>' + esc(r.time) + '</span></div>' + r.matches.map((m) => {
+        const ok = m.sa != null && m.sb != null, la = ok && m.sa < m.sb ? 'lose' : '', lb = ok && m.sb < m.sa ? 'lose' : '';
+        return '<div class="m">' + chip(m.a, la) + '<span class="sc ' + la + '">' + sco(m.sa) + '</span><i>:</i><span class="sc ' + lb + '">' + sco(m.sb) + '</span>' + chip(m.b, lb) + '</div>';
+      }).join('') + '</div>').join('') + '</div>',
+      classement: () => '<div class="cl"><table><tr><th>#</th><th>ÉQUIPE</th><th>J</th><th>V</th><th>D</th><th>ROUNDS +</th><th>ROUNDS −</th><th>DIFF.</th></tr>' +
+        S.standings.rows.map((r, k) => '<tr style="--tc:' + S.teams[r.i].color + '"><td>' + (k + 1) + '</td><td>' + chip(r.i) + '</td><td>' +
+          [r.j, r.v, r.d, r.rf, r.ra, (r.diff > 0 ? '+' : '') + r.diff].join('</td><td>') + '</td></tr>').join('') + '</table><div class="rules">' +
+        S.rules.filter((r) => r.title || r.text).map((r) => '<div class="box"><h2>' + esc(r.title) + '</h2><p>' + rich(r.text) + '</p></div>').join('') + '</div></div>',
+      finale: () => {
+        const col = (i, name, ms) => '<div class="col"><h2>' + esc(S.finalTimes[i]) + ' · ' + name + '</h2><div class="ms">' + ms + '</div></div>';
+        return '<div class="fi">' + col(0, 'Tour 1', koMatch('A', 'Match A') + koMatch('B', 'Match B') + koMatch('C', 'Match C')) +
+          col(1, 'Repêchages', koMatch('D', 'Match D') + koMatch('E', 'Match E')) +
+          col(2, 'Finales', koMatch('F', 'Grande finale', 'gold') + koMatch('P3', '3e place') + koMatch('P5', '5e place')) + '</div>';
+      },
+      lots: () => {
+        const F = S.bracket.F, win = [F.winner, F.winner === null ? null : F.winner === F.a ? F.b : F.a, S.bracket.P3.winner];
+        const C = ['#f5c518', '#b8c2cc', '#c98348', '#e33bae', '#e33bae'];
+        return '<div class="lo5">' + S.lots.map((l, i) => '<div class="box" style="--c:' + C[i] + '"><h3>' + esc(l.title) + '</h3><p>' + esc(l.text) + '</p><small>' + esc(l.sub) + '</small>' +
+          (win[i] != null ? '<div class="w">' + chip(win[i]) + '</div>' : '') + '</div>').join('') + '</div>';
+      },
+    };
+    function paint(p) {
+      shown = p;
+      $('title').textContent = TITLES[p]; $('foot').textContent = S.footer;
+      $('bar').innerHTML = S.teams.map((t) => '<i style="background:' + t.color + '"></i>').join('');
+      $('main').innerHTML = VIEWS[p]();
+      $('root').classList.remove('out');
+    }
+    function render(s) {
+      if (!s || !s.teams) return;
+      S = s;
+      const p = FIXED || s.page;
+      clearTimeout(tm);
+      if (shown && shown !== p) { $('root').classList.add('out'); tm = setTimeout(() => paint(p), 300); } else paint(p);
+    }
+    const load = () => fetch('/api/deroule').then((r) => r.json()).then(render).catch(() => {});
+    const socket = io();
+    socket.on('derouleUpdate', render);
+    socket.on('connect', load);
+  </script>
+</body>
+</html>

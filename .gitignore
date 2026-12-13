@@ -8,3 +8,10 @@ stack03/data/
 
 # Données locales de la régie (générées au runtime)
 data/*.json
+
+# Pages à imprimer du Déroulé : contiennent la liste des joueurs (gardée en local, comme data/deroule.json)
+public/journee/deroule.html
+public/journee/equipes.html
+public/journee/inter-*.otf
+public/journee/knewave.woff2
+public/journee/fake-print.png
