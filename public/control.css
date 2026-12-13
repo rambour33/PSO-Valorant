@@ -355,3 +355,4 @@ select.tc-num { width: auto; color-scheme: dark; }
 #dr-rules textarea { margin: 6px 0 14px; resize: vertical; }
 #dr-prints { display: flex; gap: 18px; margin-top: 12px; }
 #dr-prints a { color: var(--text); }
+.cam-game { background: #26303a; }

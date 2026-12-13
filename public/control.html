@@ -38,7 +38,7 @@
       <button class="tab-btn" data-tab="sponsors">Sponsors</button>
       <button class="tab-btn" data-tab="start">Start</button>
       <button class="tab-btn" data-tab="tcaster">Timeout caster</button>
-      <button class="tab-btn" data-tab="cams">Caméras</button>
+      <button class="tab-btn" data-tab="cams">Stations</button>
       <button class="tab-btn" data-tab="deroule">Déroulé</button>
       <button class="tab-btn" data-tab="visuals">Visuels</button>
       <button class="tab-btn" data-tab="theme">Theme</button>
@@ -520,13 +520,21 @@
       </div>
       <div class="tab-content" id="tab-cams">
         <div class="ca-head">
-          <h2 class="section-title">Caméras des stations</h2>
+          <h2 class="section-title">Stations : overlay en jeu et caméras</h2>
           <div style="display:flex;gap:8px"><button class="sb-action" id="cm-reset">Réglages d'origine</button></div>
         </div>
-        <p class="section-hint">Habillage des caméras (design Stack 03). Dans OBS : une source navigateur 1920×1080 par station, au-dessus de la caméra. Par défaut, les équipes et le score suivent le match en cours.</p>
+        <p class="section-hint">Overlay en jeu et habillage caméra de chaque station (design Stack 03). Dans OBS : une source navigateur 1920×1080 par lien, au-dessus du jeu ou de la caméra. Les logos se règlent dans l'onglet Sponsors. Par défaut, les équipes et le score suivent le match en cours.</p>
         <div class="st-grid">
           <div class="sb-card">
-            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 01</h3><button class="sb-action" data-cam-vis="1">Masquer</button></div>
+            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 01</h3><button class="sb-action" data-cam-vis="1">Masquer la caméra</button></div>
+            <label class="fld">Overlay en jeu</label>
+            <div class="st-frame cam-frame cam-game"><iframe data-cam-prev="1" data-kind="station" title="Aperçu overlay station 1" scrolling="no"></iframe></div>
+            <div class="st-row">
+              <label class="st-chk"><input type="checkbox" data-cm="1.game.visible" data-t="b" /> Afficher</label>
+              <label class="st-chk">Étiquette <input data-cm="1.game.title" maxlength="30" class="tc-num" style="width:150px" /></label>
+              <label class="st-chk">Sponsors <select data-cm="1.game.sponsors" class="tc-num"><option value="br">Bas droite</option><option value="bl">Bas gauche</option><option value="tr">Haut droite</option><option value="tl">Haut gauche</option><option value="none">Masqués</option></select></label>
+            </div>
+            <label class="fld">Caméra</label>
             <div class="st-frame cam-frame"><iframe data-cam-prev="1" title="Aperçu station 1" scrolling="no"></iframe></div>
             <label class="fld">Titre<input data-cm="1.title" maxlength="30" /></label>
             <label class="fld">Sous-titre <span class="st-tip">— vide = masqué</span><input data-cm="1.label" maxlength="40" /></label>
@@ -554,11 +562,20 @@
               <div class="st-row">
                 <label class="st-chk">Format <select data-cm="1.manual.bo" class="tc-num"><option>BO1</option><option>BO3</option><option>BO5</option></select></label>
                 <label class="st-chk">Map n° <input type="number" class="tc-num" data-cm="1.manual.map" data-t="n" min="1" max="5" /></label>
+                <label class="st-chk" title="Rounds de la map en cours, affichés au centre de l'overlay en jeu">Rounds <input type="number" class="tc-num" data-cm="1.manual.ra" data-t="n" min="0" max="99" /> – <input type="number" class="tc-num" data-cm="1.manual.rb" data-t="n" min="0" max="99" /></label>
               </div>
             </div>
           </div>
           <div class="sb-card">
-            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 02</h3><button class="sb-action" data-cam-vis="2">Masquer</button></div>
+            <div class="ca-head" style="margin-bottom:8px"><h3 class="st-h" style="margin:0">Station 02</h3><button class="sb-action" data-cam-vis="2">Masquer la caméra</button></div>
+            <label class="fld">Overlay en jeu</label>
+            <div class="st-frame cam-frame cam-game"><iframe data-cam-prev="2" data-kind="station" title="Aperçu overlay station 2" scrolling="no"></iframe></div>
+            <div class="st-row">
+              <label class="st-chk"><input type="checkbox" data-cm="2.game.visible" data-t="b" /> Afficher</label>
+              <label class="st-chk">Étiquette <input data-cm="2.game.title" maxlength="30" class="tc-num" style="width:150px" /></label>
+              <label class="st-chk">Sponsors <select data-cm="2.game.sponsors" class="tc-num"><option value="br">Bas droite</option><option value="bl">Bas gauche</option><option value="tr">Haut droite</option><option value="tl">Haut gauche</option><option value="none">Masqués</option></select></label>
+            </div>
+            <label class="fld">Caméra</label>
             <div class="st-frame cam-frame"><iframe data-cam-prev="2" title="Aperçu station 2" scrolling="no"></iframe></div>
             <label class="fld">Titre<input data-cm="2.title" maxlength="30" /></label>
             <label class="fld">Sous-titre <span class="st-tip">— vide = masqué</span><input data-cm="2.label" maxlength="40" /></label>
@@ -586,6 +603,7 @@
               <div class="st-row">
                 <label class="st-chk">Format <select data-cm="2.manual.bo" class="tc-num"><option>BO1</option><option>BO3</option><option>BO5</option></select></label>
                 <label class="st-chk">Map n° <input type="number" class="tc-num" data-cm="2.manual.map" data-t="n" min="1" max="5" /></label>
+                <label class="st-chk" title="Rounds de la map en cours, affichés au centre de l'overlay en jeu">Rounds <input type="number" class="tc-num" data-cm="2.manual.ra" data-t="n" min="0" max="99" /> – <input type="number" class="tc-num" data-cm="2.manual.rb" data-t="n" min="0" max="99" /></label>
               </div>
             </div>
           </div>

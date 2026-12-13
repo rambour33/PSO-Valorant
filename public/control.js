@@ -487,6 +487,8 @@ function sbRenderLinks() {
     ['Start', base + '/start-overlay'],
     ['Timeout caster', base + '/timeout-caster-overlay'],
     ...drRows(base),
+    ['Overlay station 01', base + '/station-overlay?station=1'],
+    ['Overlay station 02', base + '/station-overlay?station=2'],
     ['Caméra station 01', base + '/cam-overlay?station=1'],
     ['Caméra station 02', base + '/cam-overlay?station=2'],
     ['Casters', base + '/casters-overlay'],
@@ -513,7 +515,7 @@ function sbRenderLinks() {
   const stLinks = document.getElementById('st-links');
   if (stLinks) stLinks.innerHTML = rowHtml(['Start', base + '/start-overlay']);
   const cmLinks = document.getElementById('cm-links');
-  if (cmLinks) cmLinks.innerHTML = rowHtml(['Station 01', base + '/cam-overlay?station=1']) + rowHtml(['Station 02', base + '/cam-overlay?station=2']);
+  if (cmLinks) cmLinks.innerHTML = [['Overlay station 01', '/station-overlay?station=1'], ['Overlay station 02', '/station-overlay?station=2'], ['Caméra station 01', '/cam-overlay?station=1'], ['Caméra station 02', '/cam-overlay?station=2']].map(([l, u]) => rowHtml([l, base + u])).join('');
   const tcLinks = document.getElementById('tc-links');
   if (tcLinks) tcLinks.innerHTML = rowHtml(['Timeout caster', base + '/timeout-caster-overlay']);
   const drLinks = document.getElementById('dr-links');
@@ -1001,7 +1003,7 @@ function renderCams(s) {
   });
   [1, 2].forEach((n) => {
     cmTab.querySelector('[data-cam-man="' + n + '"]').classList.toggle('off', s[n].source !== 'manual');
-    cmTab.querySelector('[data-cam-vis="' + n + '"]').textContent = s[n].visible === false ? 'Afficher' : 'Masquer';
+    cmTab.querySelector('[data-cam-vis="' + n + '"]').textContent = s[n].visible === false ? 'Afficher la caméra' : 'Masquer la caméra';
   });
 }
 function cmSave(patch) {
@@ -1029,7 +1031,7 @@ if (cmTab) {
     if (confirm('Remettre les caméras comme dans le pack d\'origine ?')) fetch('/api/cams/reset', { method: 'POST' }).then((r) => r.json()).then(renderCams);
   });
   document.querySelector('.tab-btn[data-tab="cams"]')?.addEventListener('click', () => {
-    cmTab.querySelectorAll('[data-cam-prev]').forEach((f) => { if (!f.src) f.src = '/cam-overlay?station=' + f.dataset.camPrev; });
+    cmTab.querySelectorAll('[data-cam-prev]').forEach((f) => { if (!f.src) f.src = '/' + (f.dataset.kind || 'cam') + '-overlay?station=' + f.dataset.camPrev; });
     setTimeout(cmFit, 30);
   });
   window.addEventListener('resize', cmFit);
