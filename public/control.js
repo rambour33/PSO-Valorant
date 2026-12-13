@@ -905,7 +905,7 @@ if (stTab) {
 
 // ── Onglet Timeout caster ─────────────────────────────────────────────────────
 const tcTab = document.getElementById('tab-tcaster');
-let tcState = null, tcSkew = 0, tcDeb = null, tcPending = {}, tcTeams = [];
+let tcState = null, tcSkew = 0, tcDeb = null, tcPending = {}, tcTeams = [], tcDay = [];
 function tcMerge(a, b) {   // fusion profonde des modifications en attente
   const out = Object.assign({}, a);
   Object.keys(b).forEach((k) => { out[k] = b[k] && typeof b[k] === 'object' && a[k] && typeof a[k] === 'object' ? tcMerge(a[k], b[k]) : b[k]; });
@@ -931,7 +931,7 @@ function renderTc(s) {
 }
 function tcRenderWho() {
   const box = document.getElementById('tc-who'); if (!box) return;
-  const opts = tcTeams.concat(['Pause', 'Pause technique']).filter((x, i, a) => x && a.indexOf(x) === i);
+  const opts = tcDay.concat(tcDay.length ? [] : tcTeams, ['Pause', 'Pause technique']).filter((x, i, a) => x && a.indexOf(x) === i);
   box.innerHTML = opts.map((n) => '<button class="sb-action" data-who="' + esc(n) + '">' + esc(n) + '</button>').join('');
 }
 function tcTick() {
@@ -985,6 +985,9 @@ if (tcTab) {
   const tcScore = (sb) => { if (sb && sb.team1) { tcTeams = [sb.team1.name, sb.team2.name]; tcRenderWho(); } };
   fetch('/api/scoreboard').then((r) => r.json()).then(tcScore).catch(() => {});
   socket.on('scoreboardUpdate', tcScore);
+  const tcDr = (d) => { if (d && d.teams) { tcDay = d.teams.map((t) => t.name); tcRenderWho(); } };   // les 6 équipes du Déroulé
+  fetch('/api/deroule').then((r) => r.json()).then(tcDr).catch(() => {});
+  socket.on('derouleUpdate', tcDr);
   tcRenderWho();
   fetch('/api/timeout-caster').then((r) => r.json()).then(renderTc).catch(() => {});
   socket.on('timeoutCasterUpdate', renderTc);

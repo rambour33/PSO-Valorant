@@ -376,7 +376,7 @@
           <h2 class="section-title">Timeout caster</h2>
           <div style="display:flex;gap:8px"><button class="sb-action" id="tc-reset">Réglages d'origine</button><button class="sb-action" id="tc-visible">Masquer</button></div>
         </div>
-        <p class="section-hint">Écran de pause des casters (design Stack 03). Dans OBS, place la caméra des casters dessous à x 64, y 176 (1280×720). Le chat PSO est intégré à droite (sinon, place ta source chat dans la fenêtre de droite : avec un seul match, x 1396, y 334, 460×562). Tout s'applique en direct.</p>
+        <p class="section-hint">Écran de pause des casters (design Stack 03). Dans OBS, place la caméra des casters dessous à x 64, y 176 (1280×720). Le chat PSO est intégré à droite (sinon, place ta source chat dans la fenêtre de droite : avec trois matchs, x 1396, y 466, 460×430). Tout s'applique en direct.</p>
         <div class="st-prev sb-card"><div class="st-frame tc-frame"><iframe id="tc-preview" title="Aperçu Timeout caster" scrolling="no"></iframe></div></div>
         <div class="st-grid">
           <div>
@@ -425,9 +425,17 @@
               <h3 class="st-h">Matchs en cours</h3>
               <label class="fld">Source
                 <select data-tc="matchSource">
+                  <option value="deroule">Déroulé : les 3 matchs de la ronde (6 équipes)</option>
                   <option value="pso">Match du scoreboard</option>
-                  <option value="manual">Saisie ci-dessous (2 matchs)</option>
+                  <option value="manual">Saisie ci-dessous (3 matchs)</option>
                   <option value="off">Masquer le cadre</option>
+                </select>
+              </label>
+              <label class="fld">Ronde affichée <span class="st-tip">— pour la source Déroulé</span>
+                <select data-tc="matchPhase">
+                  <option value="auto">Automatique (première ronde sans tous ses scores)</option>
+                  <option value="r0">Ronde 1</option><option value="r1">Ronde 2</option><option value="r2">Ronde 3</option><option value="r3">Ronde 4</option><option value="r4">Ronde 5</option>
+                  <option value="f0">Phase finale · Tour 1</option><option value="f1">Phase finale · Repêchages</option><option value="f2">Phase finale · Finales</option>
                 </select>
               </label>
               <label class="fld">Titre du cadre<input data-tc="matchTitle" maxlength="40" /></label>
@@ -448,6 +456,15 @@
                 <span>–</span>
                 <input type="number" data-tc="matches.1.sb" data-t="n" min="0" max="99" />
                 <input data-tc="matches.1.b" maxlength="24" placeholder="Équipe B" />
+              </div>
+              <div class="tc-m">
+                <input data-tc="matches.2.label" maxlength="40" placeholder="Étiquette" class="tc-lab" />
+                <input type="color" data-tc="matches.2.color" />
+                <input data-tc="matches.2.a" maxlength="24" placeholder="Équipe A" />
+                <input type="number" data-tc="matches.2.sa" data-t="n" min="0" max="99" />
+                <span>–</span>
+                <input type="number" data-tc="matches.2.sb" data-t="n" min="0" max="99" />
+                <input data-tc="matches.2.b" maxlength="24" placeholder="Équipe B" />
               </div>
             </div>
           </div>
