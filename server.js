@@ -22,6 +22,7 @@ const sponsors = require('./lib/sponsors');
 const startScreen = require('./lib/start');
 const timeoutCaster = require('./lib/timeoutcaster');
 const cams = require('./lib/cams');
+const deroule = require('./lib/deroule');
 const stack03 = require('./stack03/server');
 
 const PORT = process.env.PORT || 3003;
@@ -130,6 +131,14 @@ app.get('/cam-overlay', (req, res) => res.sendFile(path.join(__dirname, 'public'
 app.get('/api/cams', (req, res) => res.json(cams.get()));
 app.post('/api/cams', (req, res) => { const s = cams.set(req.body || {}); io.emit('camsUpdate', s); res.json(s); });
 app.post('/api/cams/reset', (req, res) => { const s = cams.reset(); io.emit('camsUpdate', s); res.json(s); });
+
+// Déroulé de la journée (équipes, planning, poule, classement, phase finale, lots)
+const drSend = (res, s) => { io.emit('derouleUpdate', s); res.json(s); };
+app.get(['/deroule-overlay', '/equipes-overlay'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'deroule-overlay.html')));
+app.get('/api/deroule', (req, res) => res.json(deroule.get()));
+app.post('/api/deroule', (req, res) => drSend(res, deroule.set(req.body || {})));
+app.post('/api/deroule/clear-scores', (req, res) => drSend(res, deroule.clearScores()));
+app.post('/api/deroule/reset', (req, res) => drSend(res, deroule.reset()));
 
 // Écran Timeout caster
 const toPayload = (s) => ({ ...s, now: Date.now() });

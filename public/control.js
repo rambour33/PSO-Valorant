@@ -462,6 +462,16 @@ function sbCurrentBase() {
   return (sbBases[i] && sbBases[i].url) || location.origin;
 }
 
+const drRows = (base) => [
+  ['Déroulé (suit la régie)', base + '/deroule-overlay'],
+  ['Les équipes', base + '/equipes-overlay'],
+  ['Planning', base + '/deroule-overlay?page=planning'],
+  ['Phase de poule', base + '/deroule-overlay?page=poule'],
+  ['Classement', base + '/deroule-overlay?page=classement'],
+  ['Phase finale', base + '/deroule-overlay?page=finale'],
+  ['Palmarès et lots', base + '/deroule-overlay?page=lots'],
+];
+
 function sbRenderLinks() {
   if (!sbLinks) return;
   const base = sbCurrentBase();
@@ -476,6 +486,7 @@ function sbRenderLinks() {
     ['Sponsors', base + '/sponsors-overlay'],
     ['Start', base + '/start-overlay'],
     ['Timeout caster', base + '/timeout-caster-overlay'],
+    ...drRows(base),
     ['Caméra station 01', base + '/cam-overlay?station=1'],
     ['Caméra station 02', base + '/cam-overlay?station=2'],
     ['Casters', base + '/casters-overlay'],
@@ -505,6 +516,8 @@ function sbRenderLinks() {
   if (cmLinks) cmLinks.innerHTML = rowHtml(['Station 01', base + '/cam-overlay?station=1']) + rowHtml(['Station 02', base + '/cam-overlay?station=2']);
   const tcLinks = document.getElementById('tc-links');
   if (tcLinks) tcLinks.innerHTML = rowHtml(['Timeout caster', base + '/timeout-caster-overlay']);
+  const drLinks = document.getElementById('dr-links');
+  if (drLinks) drLinks.innerHTML = drRows(base).map(rowHtml).join('');
   const chatLinks = document.getElementById('chat-links');
   if (chatLinks) chatLinks.innerHTML = rowHtml(['Chat', base + '/chat-overlay']);
 }

@@ -39,6 +39,7 @@
       <button class="tab-btn" data-tab="start">Start</button>
       <button class="tab-btn" data-tab="tcaster">Timeout caster</button>
       <button class="tab-btn" data-tab="cams">Caméras</button>
+      <button class="tab-btn" data-tab="deroule">Déroulé</button>
       <button class="tab-btn" data-tab="visuals">Visuels</button>
       <button class="tab-btn" data-tab="theme">Theme</button>
       <button class="tab-btn" data-tab="stack03">Stack 03</button>
@@ -594,6 +595,37 @@
           <div class="sb-links" id="cm-links"></div>
         </div>
       </div>
+      <div class="tab-content" id="tab-deroule">
+        <div class="ca-head">
+          <h2 class="section-title">Déroulé de la journée</h2>
+          <div style="display:flex;gap:8px"><button class="sb-action" id="dr-clear">Effacer les scores</button><button class="sb-action" id="dr-reset">Textes d'origine</button></div>
+        </div>
+        <p class="section-hint">Équipes, planning, poule, classement, phase finale et lots en 1920×1080. Entre les scores : le classement et la phase finale se remplissent tout seuls.</p>
+        <div class="st-prev sb-card">
+          <div class="st-row" id="dr-pages"></div>
+          <div class="st-frame"><iframe id="dr-preview" title="Aperçu Déroulé" scrolling="no"></iframe></div>
+        </div>
+        <div class="st-grid">
+          <div class="sb-card"><h3 class="st-h">Scores de la poule</h3><div id="dr-rounds"></div></div>
+          <div>
+            <div class="sb-card"><h3 class="st-h">Classement</h3><div id="dr-standings"></div>
+              <div id="dr-tie" style="display:none"><p class="section-hint">Égalité parfaite : fais le tirage au sort, puis donne le plus grand chiffre à l'équipe la mieux placée.</p><div id="dr-draw"></div></div>
+            </div>
+            <div class="sb-card"><h3 class="st-h">Phase finale</h3><div id="dr-finals"></div></div>
+          </div>
+        </div>
+        <div class="sb-card"><h3 class="st-h">Équipes et joueurs</h3><div id="dr-teams"></div></div>
+        <div class="sb-card"><h3 class="st-h">Planning <span class="st-tip">(titre vide = ligne masquée)</span></h3><div id="dr-planning"></div></div>
+        <div class="st-grid">
+          <div class="sb-card"><h3 class="st-h">Règles <span class="st-tip">(*mot* = mis en avant)</span></h3><div id="dr-rules"></div></div>
+          <div class="sb-card"><h3 class="st-h">Lots</h3><div id="dr-lots"></div></div>
+        </div>
+        <div class="sb-links-card">
+          <h2 class="section-title">Liens overlay</h2>
+          <div class="sb-links" id="dr-links"></div>
+          <div id="dr-prints"></div>
+        </div>
+      </div>
       <div class="tab-content" id="tab-visuals">
         <iframe id="visuals-frame" title="Créateur de visuels"></iframe>
       </div>
@@ -644,5 +676,6 @@
   <script src="/particles.js"></script>
   <script src="/theme.js"></script>
   <script src="control.js"></script>
+  <script src="deroule-control.js"></script>
 </body>
 </html>
